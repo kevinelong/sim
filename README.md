@@ -1,5 +1,7 @@
 # turb2d - a 2D turbulence lab
 
+Version 0.1.0 — the flow lab, the organism view, the frozen native reference and the bench all exist and are measured.
+
 > Session state, open items, verified numbers and measurement caveats live in
 > `RESUME.md` - read that first when picking this up again.
 
