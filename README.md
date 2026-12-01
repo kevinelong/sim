@@ -1,6 +1,7 @@
 # turb2d - a 2D turbulence lab
 
 Version 0.2.0 — RESUME.md says, in the injection-spectrum entry: 'Still not built: the theta sweep as a preset (item 3)
+Version 0.2.0 — the theta sweep is a preset in the flow lab, reachable by deep link and pinned by a test
 
 > Session state, open items, verified numbers and measurement caveats live in
 > `RESUME.md` - read that first when picking this up again.

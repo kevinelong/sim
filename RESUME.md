@@ -319,7 +319,10 @@ section) - the barrier dye was aliased in `turb2d.exe` and clean in the browser.
 
     node --test
 
-Observed 2026-10-15: **10 tests, 10 pass, 0 fail, 0 skipped, 105.9 s** (that run
+Observed 2026-11-30 at 0.2.0: **12 tests, 12 pass, 0 fail, 0 skipped, 68.7 s** - the theta
+preset added two cases (its list is pinned, and the `?sweep=theta` deep link selects it
+rather than falling back to a scene). Observed 2026-10-15 at 0.1.0: **10 tests, 10 pass,
+0 fail, 0 skipped, 105.9 s** (that run
 overlapped another job, so treat it as an upper bound; the native-binary test
 inside it took 71.3 s against 50.3 s for the same selftest on its own). The
 native-binary test ran rather than skipping, i.e. `target/release/turb2d.exe`
