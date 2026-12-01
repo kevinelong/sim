@@ -20,3 +20,6 @@ Working...
 exit=0 minutes=11
 measured: theta-sweep-preset ran 639.1 s - the ledger records 10.65 minute(s), minutes_source=measured
 bookkeeping: committed docs/PLAN.json, logs/brief-theta-sweep-preset-20261130-190203.md, logs/plan-20261130-190201-theta-sweep-preset.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured theta-sweep-preset)'
+bookkeeping: committed logs/plan-20261130-190201-theta-sweep-preset.log as 'plan: bookkeeping (before merging theta-sweep-preset)'
+version: 0.1.0 -> 0.2.0 (kind feature (declared on the entry)), committed on Cargo.lock, Cargo.toml, README.md before the merge so the history says which change earned it
+rebuild: the release binary is current, built in 15 s - the shortcuts and Cargo.toml agree
