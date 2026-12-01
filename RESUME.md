@@ -16,7 +16,7 @@ headless browser tab used for the `window.LAB` check was closed.
 | `src/` (`turb2d`) | native Rust/Windows app, same 6 scenes | **FROZEN native reference** (see below) |
 | `bench/` | Rust crate compiling the solver step to native + wasm32 | works |
 | `js-bench.html` | JS / wasm / native comparison harness | works |
-| `test/` | 10 stdlib tests, run with `node --test` | 10/10 pass, 105.9 s |
+| `test/` | 11 stdlib tests, run with `node --test` | 11/11 pass, 67.7 s |
 | `README.md` | documents all of the above | current |
 
 The two HTML files are a matched pair and cross-link to each other
@@ -107,16 +107,19 @@ is initialised, so `setSize()`'s early redraw threw and the whole boot stopped. 
 called from both the statistics tick and `setSize()`, because assigning a canvas width clears it and a resize was blanking all
 three panels.
 
-Still not built: the θ sweep as a preset (item 3). The predicted curve is already in the rod readout (`verdict(θ)` at 45°).
+Built 2026-11-30 (plan row `theta-sweep-preset`): the theta sweep is a preset in the rod scene, `Theta sweep (0-90 deg)`,
+with the angles 0, 15, 30, 45, 60, 75, 90 deg. The banded drive is on so the readout's reference axis is the imposed
+45-deg shear - the theta the predicted curve is written in - and stepping the selector restarts from the same deterministic
+state at each angle. The list is rendered once, from the preset itself (`thetaSweepOptions`), so the selector and the preset
+cannot drift, and `?scene=rod&sweep=theta` selects it instead of the scene default. No sweep was run and no published number
+moves: it is a viewing aid for the predicted curve that was already in the rod readout.
 
 ## Open items
 
-**Queued for the plan loop (2026-11-30):** the theta sweep as a preset - the one
-sentence in the injection-spectrum entry that says it is still not built - is
-`docs/PLAN.json` row `theta-sweep-preset`, judged by `node --test` and merged by
-`iimage/scripts/run-plan.ps1` (one round at a time, `harness-lab/tools/rounds.ps1`).
-Nothing else in this list is queued, and none of the measurement items below can
-be: they need the box to themselves or a bigger one.
+**The plan loop (2026-11-30):** row `theta-sweep-preset` landed the theta sweep
+as a preset (see the injection-spectrum entry above). Nothing else in this list
+is queued, and none of the measurement items below can be: they need the box to
+themselves or a bigger one.
 
 1. **CLOSED 2026-10-15** - frozen, above.
 2. **Rod 45-deg switch: still not reproduced.** Documented as a measured

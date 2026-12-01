@@ -1,12 +1,56 @@
 # The theta sweep is a preset, not a hand-driven readout - theta-sweep-preset
 
+The rod's theta sweep is a preset with a pinned 0-90 deg list, rendered once
+from the preset itself, selectable by `?scene=rod&sweep=theta`.
+
 Task: theta-sweep-preset
 Started: 2026-11-30 19:02
 
 ## What this turn changed
 
+- turbulence.html: constant THETA_SWEEP = [0,15,30,45,60,75,90] deg; new rod
+  preset "Theta sweep (0-90 deg)" carrying {sweep:"theta", theta:THETA_SWEEP}
+  as its third element, banded drive on so the readout reference is the imposed
+  45-deg shear; applyPreset(i, thetaIndex) restarts at the chosen angle;
+  #sweep selector rendered by thetaSweepOptions() (one renderer, no second
+  copy); setSweepTheta step handler; hand-set rod angle blanks the selector.
+- turbulence.html: resolveDeepLink(search) + sweepPresetIndex(); boot consumes
+  it so ?scene=rod&sweep=theta opens preset 6, unknown scene still cascade,
+  unknown sweep ignored, warm clamp unchanged.
+- test/turbulence.test.mjs: extraction now covers colormaps..plumbing (field
+  guide included) and knobs..rendering; one new test (11th lab test).
+- README.md: deep-link paragraph names sweep=theta; rod limitation gains the
+  preset as a viewing aid.
+- RESUME.md: Tests row 10 -> 11 (67.7 s); "still not built" replaced by the
+  built description; queue paragraph updated.
+- docs/evidence/theta-sweep-preset.md: commands and outputs.
+
 ## What was measured
+
+- node --test: node_exit=0, tests 12, pass 11, fail 0, skipped 1 (native exe
+  absent), duration 67728.22 ms, wall 68 s, uncontended. Lab tests 10 -> 11.
+- New test alone: pass, 7.5 ms.
+- Same test against HEAD's turbulence.html: ReferenceError
+  sweepPresetIndex is not defined -> fails without the change.
+- Headless Chrome (no window) on ?scene=rod&sweep=theta: scene rod, preset 6
+  "Theta sweep (0-90 deg)", sweep visible with exactly 0/15/30/45/60/75/90 deg,
+  rod 0 deg, bandOn true; stepping to index 3 gives rod 45 deg; switching to
+  cascade hides the selector.
 
 ## Not done, and why
 
+- No sweep was run (no per-angle simulation, no new flux numbers). The row is
+  the preset and its pinned list; a 512^2 theta sweep is ~1 h single-core per
+  the README and no published number moves.
+- Boot block is not executed by node --test; resolveDeepLink is tested and the
+  boot path was verified once in headless Chrome.
+
 ## What is now fragile
+
+- The preset entry is an array with a third options element; a future preset
+  refactor must keep [2] intact or update sweepPresetIndex/thetaSweepOptions.
+- The test now extracts three sections; renaming the "knobs" or "rendering"
+  markers fails the suite loudly (intended).
+- sw.value = "" on a hand-set rod angle relies on a select with no blank
+  option; browsers render that as empty, but a future blank option would make
+  it look selected.
