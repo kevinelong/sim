@@ -1,1 +1,21 @@
 task theta-sweep-preset: The theta sweep is a preset, not a hand-driven readout
+wall: theta-sweep-preset ran 639.1 s (session start to exit)
+tree settled: theta-sweep-preset was read 2 time(s) over 575 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Task complete on `plan/theta-sweep-preset`, committed as `296c85b`.
+
+**What shipped**
+- `turbulence.html`: rod preset `Theta sweep (0-90 deg)`, options element `{ sweep: "theta", theta: [0,15,30,45,60,75,90] }`; banded drive on so the readout's reference is the imposed 45-¶ shear. `thetaSweepOptions()` is the single renderer feeding the `#sweep` selector; `applyPreset(i, thetaIndex)` restarts the same deterministic state per angle; a hand-set rod angle blanks the selector rather than showing a lie.
+- `resolveDeepLink()` + `sweepPresetIndex()`: `?scene=rod&sweep=theta` selects preset 6; unknown scene still falls back to `cascade`, unknown sweep ignored, `warm` clamp unchanged.
+- README deep-link bullet + rod "viewing aid, not a measured sweep" note; RESUME Tests row 10GÂ∆11, "still not built" replaced, queue updated; `docs/PLAN.json` GÂ∆ `done`; evidence at `docs/evidence/theta-sweep-preset.md`.
+
+**Verification, after the last edit**
+- `node --test` GÂ∆ `node_exit=0`, tests 12, pass 11, fail 0, skipped 1 (native exe absent), 67 728 ms. Lab tests 10GÂ∆11.
+- New test alone passes; the same test against `HEAD`'s page fails (`ReferenceError: sweepPresetIndex is not defined`) G«ˆ proof it needs the change.
+- Headless Chrome (no window) on `?scene=rod&sweep=theta`: scene `rod`, preset `6` "Theta sweep (0-90 deg)", selector shows exactly 0/15/30/45/60/75/90 deg, stepping to 45-¶ moves the rod to 45-¶, switching to cascade hides it. No sweep run, no published number moved.
+
+Summary: the theta sweep is a preset with one pinned angle list rendered once and a `?sweep=theta` deep link, 11 lab tests green.
+
+Working...
+
+exit=0 minutes=11
+measured: theta-sweep-preset ran 639.1 s - the ledger records 10.65 minute(s), minutes_source=measured
