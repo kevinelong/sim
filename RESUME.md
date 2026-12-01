@@ -111,6 +111,13 @@ Still not built: the θ sweep as a preset (item 3). The predicted curve is alrea
 
 ## Open items
 
+**Queued for the plan loop (2026-11-30):** the theta sweep as a preset - the one
+sentence in the injection-spectrum entry that says it is still not built - is
+`docs/PLAN.json` row `theta-sweep-preset`, judged by `node --test` and merged by
+`iimage/scripts/run-plan.ps1` (one round at a time, `harness-lab/tools/rounds.ps1`).
+Nothing else in this list is queued, and none of the measurement items below can
+be: they need the box to themselves or a bigger one.
+
 1. **CLOSED 2026-10-15** - frozen, above.
 2. **Rod 45-deg switch: still not reproduced.** Documented as a measured
    negative (see "Verified numbers"). Settling it needs a *bigger physical box*,

@@ -1,0 +1,22 @@
+{
+  "note": "The plan loop's queue for sim. One row per unattended round, claimed by iimage's scripts/run-plan.ps1, judged by `node --test` plus the row's acceptance command, landed on main only when both pass. Rows come from RESUME.md's own Open items; nothing here is invented work.",
+  "tasks": [
+    {
+      "id": "theta-sweep-preset",
+      "title": "The theta sweep is a preset, not a hand-driven readout",
+      "status": "pending",
+      "origin": "resume-open-item",
+      "kind": "feature",
+      "size": "small",
+      "budget": 60,
+      "files": [
+        "turbulence.html",
+        "test/turbulence.test.mjs",
+        "README.md",
+        "RESUME.md"
+      ],
+      "acceptance": "node --test exits 0 with the ten existing tests plus one that fails without the change: the preset's theta list is exactly the list the page renders, and a deep link `?scene=<key>&sweep=theta` selects that preset rather than falling back to a scene. Report the measured test total (10 -> 11) in RESUME.md's Tests row in the same round.",
+      "note": "RESUME.md says, in the injection-spectrum entry: 'Still not built: the theta sweep as a preset (item 3). The predicted curve is already in the rod readout (verdict(theta) at 45 deg).' That sentence is the row's source; the numbered Open items list does not carry it, so the row is for the preset only. Scope: the preset and its pinned list, no sweep run, no new measurement, no change to the frozen native reference in src/, and no published number moves. A 512^2 theta sweep costs about an hour of single-core CPU (measured, README), which is explicitly not this row's work."
+    }
+  ]
+}
