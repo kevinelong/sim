@@ -1,6 +1,6 @@
 # turb2d - a 2D turbulence lab
 
-Version 0.1.0 — the flow lab, the organism view, the frozen native reference and the bench all exist and are measured.
+Version 0.2.0 — RESUME.md says, in the injection-spectrum entry: 'Still not built: the theta sweep as a preset (item 3)
 
 > Session state, open items, verified numbers and measurement caveats live in
 > `RESUME.md` - read that first when picking this up again.
