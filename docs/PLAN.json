@@ -4,7 +4,7 @@
                   {
                       "id":  "theta-sweep-preset",
                       "title":  "The theta sweep is a preset, not a hand-driven readout",
-                      "status":  "running",
+                      "status":  "done",
                       "origin":  "resume-open-item",
                       "kind":  "feature",
                       "size":  "small",

@@ -81,6 +81,7 @@
   <div class="sub">Six scenes from the sea-monkey paper. Companion to brine-shrimp.html.</div>
   <select id="scene"></select>
   <select id="preset"></select>
+  <select id="sweep" style="display:none" title="theta sweep (deg)"></select>
   <div id="knobs"></div>
   <div class="hr"></div>
   <div id="shared"></div>
@@ -663,6 +664,19 @@ function configure(s, scene) {
   s.rebuildForce();
 }
 
+// A deep link names a scene, and may name a sweep preset that scene carries:
+// ?scene=rod&sweep=theta opens the rod with its theta-sweep preset selected.
+// An unknown scene still falls back to the cascade and a sweep the scene does
+// not carry is ignored - a bad link must never leave a blank lab.
+function resolveDeepLink(search) {
+  const q = new URLSearchParams(search || "");
+  const wanted = q.get("scene");
+  const scene = SCENES[wanted] ? wanted : "cascade";
+  return { scene,
+           preset: sweepPresetIndex(q.get("sweep"), scene),
+           warm: Math.max(0, Math.min(20000, +(q.get("warm") || 0) | 0)) };
+}
+
 // -------------------------------------------------------------- field guide
 const N = {};
 N.display = "<p>The image is the <em>vorticity</em> field w = curl(u) of a genuine 2D incompressible flow on a periodic box. Bright blue = clockwise spin, bright orange = counter-clockwise, and black = little rotation. Hue carries the sign, brightness carries the strength, so zero vorticity recedes into the dark background and only structure shows. Bright filaments are shear layers; round blobs are vortices. There is no third dimension - every eddy is a vertical column seen from above.</p>";
@@ -844,6 +858,13 @@ const KNOBS = {
 // ------------------------------------------------------------------ presets
 // Each scene gets named subtypes. Applied live (no restart) so you can watch
 // the system cross over. "Standard" is a no-op that keeps the tuned defaults.
+//
+// A preset may carry a third element, its options. `sweep` is the deep-link
+// name (?sweep=theta) and `theta` is the list the sweep selector renders.
+// The theta list is data, not a hand-driven readout: cos(2*theta) is zero at
+// 45 deg, so the angles straddle the sign change the rod readout predicts.
+const THETA_SWEEP = [0, 15, 30, 45, 60, 75, 90];
+
 function mkSwimmers(s, count, sigma) {
   s.dipoles = [];
   for (let i = 0; i < count; i++) s.dipoles.push({ x: rrange(0, TAU), y: rrange(0, TAU), th: rrange(0, TAU), amp: 1.5 });
@@ -871,7 +892,13 @@ const PRESETS = {
       s.dipoles[0].th = 3 * Math.PI / 4;
     }],
     ["Strong obstacle", s => { s.dipoleOn = true; s.dipoles[0].amp = 8; }],
-    ["Coherent strain (banded drive)", s => { s.bandOn = true; s.bandAmp = 0.25; }]
+    ["Coherent strain (banded drive)", s => { s.bandOn = true; s.bandAmp = 0.25; }],
+    ["Theta sweep (0-90 deg)", s => {
+      // Banded drive on so the readout's reference axis is the imposed shear's
+      // own 45 deg, which is the theta the predicted sign change is written in.
+      // The angle itself comes from the preset's theta list (meta.theta).
+      s.bandOn = true; s.bandAmp = 0.25;
+    }, { sweep: "theta", theta: THETA_SWEEP }]
   ],
   swimmers: [
     ["Standard swarm (24)", () => {}],
@@ -910,9 +937,37 @@ function populatePresets(sc) {
   const sel = $("preset");
   sel.innerHTML = PRESETS[sc].map((p, i) => `<option value="${i}">${p[0]}</option>`).join("");
   sel.value = "0";
+  // A new scene may not carry a sweep preset; hide the stale selector.
+  const sw = $("sweep");
+  sw.innerHTML = "";
+  sw.style.display = "none";
 }
 
-function applyPreset(i) {
+function sweepPresetIndex(sweep, sc) {
+  if (!sweep) return -1;
+  const list = PRESETS[sc] || [];
+  for (let i = 0; i < list.length; i++) {
+    const meta = list[i][2];
+    if (meta && meta.sweep === sweep) return i;
+  }
+  return -1;
+}
+
+// The one place the sweep list becomes HTML, so the rendered options and the
+// preset's list cannot drift apart.
+function thetaSweepOptions(meta) {
+  return meta.theta.map((d, i) => `<option value="${i}">${d} deg</option>`).join("");
+}
+
+function buildSweep(p, i) {
+  const sel = $("sweep"), meta = p && p[2];
+  if (!meta || !meta.theta) { sel.innerHTML = ""; sel.style.display = "none"; return; }
+  sel.innerHTML = thetaSweepOptions(meta);
+  sel.value = String(i || 0);
+  sel.style.display = "";
+}
+
+function applyPreset(i, thetaIndex) {
   const p = PRESETS[scene] && PRESETS[scene][i];
   if (!p) return;
   // Restart rather than adjust in place. A preset is a *regime*, and the flux
@@ -923,9 +978,19 @@ function applyPreset(i) {
   solver = new Solver(n);
   configure(solver, scene);
   p[1](solver);
+  const meta = p[2] || {};
+  const ti = thetaIndex || 0;
+  if (meta.theta) solver.dipoles[0].th = meta.theta[ti] * Math.PI / 180;
   vmax = 1;
   buildKnobs();
   buildShared();
+  buildSweep(p, ti);
+}
+
+// Stepping the sweep restarts from the same deterministic state at the next
+// angle, so every angle is comparable - that is what makes it a sweep.
+function setSweepTheta(i) {
+  applyPreset(+$("preset").value, i);
 }
 
 // virtual knob accessors that target the first dipole
@@ -936,7 +1001,12 @@ function getKnob(k) {
   return solver[k];
 }
 function setKnob(k, v, spec) {
-  if (k === "rodAngle") { if (solver.dipoles.length) solver.dipoles[0].th = v * Math.PI / 180; return; }
+  if (k === "rodAngle") {
+    if (solver.dipoles.length) solver.dipoles[0].th = v * Math.PI / 180;
+    const sw = $("sweep");            // a hand-set angle is no longer a sweep step
+    if (sw.value !== "") sw.value = "";
+    return;
+  }
   if (k === "rodAmp") {
     if (spec && spec.all) { for (const d of solver.dipoles) d.amp = v; }
     else if (solver.dipoles.length) solver.dipoles[0].amp = v;
@@ -1307,6 +1377,7 @@ function updateStats() {
 $("scene").innerHTML = Object.keys(SCENES).map(k => `<option value="${k}">${SCENES[k]}</option>`).join("");
 $("scene").addEventListener("change", e => switchScene(e.target.value));
 $("preset").addEventListener("change", e => applyPreset(+e.target.value));
+$("sweep").addEventListener("change", e => setSweepTheta(+e.target.value));
 $("pause").addEventListener("click", () => { P.paused = !P.paused; $("pause").textContent = P.paused ? "Resume" : "Pause"; });
 $("reset").addEventListener("click", () => switchScene(scene));
 $("save").addEventListener("click", savePng);
@@ -1316,13 +1387,13 @@ window.addEventListener("keydown", e => {
 });
 
 setSize();
-// A scene can be deep-linked and pre-warmed: ?scene=rod&warm=1200 opens the rod at a developed state.
-// Both are read once, clamped, and ignored if they name no scene - a bad link must never leave a blank lab.
-const QS = new URLSearchParams(location.search);
-const wanted = QS.get("scene");
-switchScene(SCENES[wanted] ? wanted : "cascade");
-const warm = Math.max(0, Math.min(20000, +(QS.get("warm") || 0) | 0));
-if (warm) { for (let i = 0; i < warm; i++) solver.step(); }
+// A scene can be deep-linked and pre-warmed: ?scene=rod&warm=1200 opens the rod at a developed state, and
+// ?scene=rod&sweep=theta opens it with the theta-sweep preset selected (not the scene's default preset).
+// Every field is clamped or ignored if it names nothing - a bad link must never leave a blank lab.
+const link = resolveDeepLink(location.search);
+switchScene(link.scene);
+if (link.preset >= 0) { $("preset").value = String(link.preset); applyPreset(link.preset); }
+if (link.warm) { for (let i = 0; i < link.warm; i++) solver.step(); }
 requestAnimationFrame(frame);
 
 // expose for verification

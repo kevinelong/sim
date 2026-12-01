@@ -70,7 +70,8 @@ the divergences and the re-verify commands.
 
 A scene can be deep-linked and pre-warmed, which is what the thumbnails and any forum post use:
 `?scene=rod&warm=1200` opens the rod at a developed state (`scene` is one of `cascade`, `rod`, `swimmers`, `mhd`, `jets`,
-`barrier`; `warm` is a step count, clamped to 20,000). The landing page carries a thumbnail per link - real captures of both
+`barrier`; `warm` is a step count, clamped to 20,000). `?scene=rod&sweep=theta` selects the rod's theta-sweep preset
+instead of the scene's default preset. The landing page carries a thumbnail per link - real captures of both
 views in `thumbs/`, and three drawn cards for the paper, the Quanta account and the repository - plus Open Graph metadata, so
 a shared link previews with an image.
 
@@ -330,6 +331,11 @@ reason is now measured rather than assumed:
 So the mechanism operating here is not the alignment coupling the paper
 reports. Treat the rod as a probe, not a validated result.
 
+To look at the angle dependence the readout predicts, the rod scene carries a
+`Theta sweep (0-90 deg)` preset: the banded drive is on so the reference axis is
+the imposed 45-deg shear, and the selector steps one angle at a time (0, 15, 30,
+45, 60, 75, 90 deg), restarting from the same deterministic state at each. It is
+a viewing aid, not a measured sweep - no number in this README comes from it.
 
 **Jets scene.** The zonal signature is real but modest at this box size (2*pi
 across): zonal fraction 2-4x the isotropic baseline, `u_rms/v_rms` about 1.6,

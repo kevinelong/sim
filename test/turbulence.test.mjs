@@ -8,14 +8,16 @@
 // it. Two sections are needed, because `configure` lives in "scene setup" and
 // `synthesize` in "plumbing", both outside the solver section the note slices:
 //
-//   [colormaps .. field guide]  -> TAU, rng, fft, Solver, SCENES, configure
+//   [colormaps .. plumbing]      -> TAU, rng, fft, Solver, SCENES, configure,
+//                                   resolveDeepLink, the field guide, canvas handles
 //   [plumbing  .. knobs]        -> synthMax/exactScale, pow2ceil, synthesize
+//   [knobs     .. rendering]    -> KNOBS, PRESETS, applyPreset, switchScene, the sweep list
 //
 // "plumbing" opens by grabbing canvases off the DOM, so a tiny stub is provided
 // (the app's rendering and boot sections are deliberately NOT evaluated).
 //
-// Verified against turbulence.html at 1256 lines. If a section marker is
-// renamed these tests fail loudly rather than silently testing nothing.
+// Verified against turbulence.html's section markers. If a marker is renamed
+// these tests fail loudly rather than silently testing nothing.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -46,9 +48,12 @@ const markerIndex = (label) => {
 
 const LAB = new Function(
   DOM_STUB +
-  HTML.slice(markerIndex('colormaps'), markerIndex('field guide')) + '\n' +
+  HTML.slice(markerIndex('colormaps'), markerIndex('plumbing')) + '\n' +
   HTML.slice(markerIndex('plumbing'), markerIndex('knobs')) + '\n' +
-  'return { Solver, TAU, SCENES, configure, synthesize, mkPlan, pow2ceil, synthMax, synthEvery, exactScale };'
+  HTML.slice(markerIndex('knobs'), markerIndex('rendering')) + '\n' +
+  'return { Solver, TAU, SCENES, configure, synthesize, mkPlan, pow2ceil, synthMax, synthEvery, exactScale,\n' +
+  '         PRESETS, applyPreset, switchScene, sweepPresetIndex, thetaSweepOptions, resolveDeepLink,\n' +
+  '         get solver() { return solver; } };'
 )();
 
 const N = 128;
@@ -266,4 +271,43 @@ test('the injection spectrum agrees with the physical psi*S integral', () => {
   const ratio = spectral / physical;
   assert.ok(Math.abs(ratio - 1) < 1e-6,
     `spectral/physical = ${ratio} (expected 1): the injection scaling is off`);
+});
+
+// ---------------------------------------------------------------------------
+// The theta sweep: a preset whose list is the list the page renders
+
+test('the theta sweep is a preset, and a deep link selects it', () => {
+  // The rod readout already predicts where the flux sign changes (cos 2*theta
+  // is zero at 45 deg). The sweep is one preset carrying the angle list, not a
+  // number typed by hand into the rod knob: the selector below is rendered
+  // from that same list, so the UI cannot drift from the preset.
+  LAB.switchScene('rod');
+  const idx = LAB.sweepPresetIndex('theta', 'rod');
+  assert.ok(idx >= 0, 'the rod scene must carry a sweep=theta preset');
+  assert.notEqual(idx, 0, 'the sweep must be its own preset, not the scene default');
+
+  const meta = LAB.PRESETS.rod[idx][2];
+  assert.deepEqual(meta.theta, [0, 15, 30, 45, 60, 75, 90]);
+
+  const rendered = [...LAB.thetaSweepOptions(meta).matchAll(/<option value="\d+">(-?\d+) deg<\/option>/g)]
+    .map((m) => Number(m[1]));
+  assert.deepEqual(rendered, meta.theta, 'the rendered options must be exactly the preset list');
+
+  // Stepping the selector restarts the preset at that angle, so a sweep is
+  // comparable across angles rather than a continuation of the previous one.
+  LAB.applyPreset(idx, 3);
+  assert.equal(LAB.solver.bandOn, true, 'the sweep runs against the imposed 45 deg shear');
+  assert.equal(Math.round(LAB.solver.dipoles[0].th * 180 / Math.PI), 45);
+
+  // ?scene=rod&sweep=theta must select that preset, not fall back to preset 0.
+  const link = LAB.resolveDeepLink('?scene=rod&sweep=theta');
+  assert.equal(link.scene, 'rod');
+  assert.equal(link.preset, idx);
+  assert.equal(LAB.PRESETS.rod[link.preset][2].sweep, 'theta');
+
+  // The existing deep-link contract is unchanged: a sweep the scene does not
+  // carry is ignored, and an unknown scene still opens the cascade.
+  assert.equal(LAB.resolveDeepLink('?scene=mhd&sweep=theta').preset, -1);
+  assert.equal(LAB.resolveDeepLink('?scene=nope&sweep=theta').scene, 'cascade');
+  assert.equal(LAB.resolveDeepLink('?scene=nope&sweep=theta').preset, -1);
 });
